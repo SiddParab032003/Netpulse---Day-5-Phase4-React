@@ -70,7 +70,9 @@ npm run build
 npm run dev
 ```
 
-Open the Vite URL printed in the terminal. The dashboard fetches `/devices` through the development proxy, displays current inventory counts and device details, and provides loading, empty and error states. It does not contain hardcoded device data.
+Open the Vite URL printed in the terminal. The dashboard fetches `/devices` through the development proxy and displays current inventory counts and device details. Use **Add device** to register a device with its required ID, name, type and IPv4 address; new devices start online. Duplicate IDs and invalid inputs are reported in the form.
+
+Search by device name and combine status and device-type filters above the table. These controls use the backend query parameters; **Clear filters** restores the full list. Summary cards always reflect the complete inventory. The dashboard provides loading, empty and error states and does not contain hardcoded device data.
 
 ## Device list queries
 

@@ -199,7 +199,7 @@ def test_api_errors_and_schema(client, device):
     duplicate = client.post("/devices", json=payload)
     assert duplicate.status_code == 409
     assert duplicate.json() == {"detail": "Device ID already exists"}
-    for field, value in [("ip_address", "::1"), ("status", "unknown"), ("device_type", "desktop")]:
+    for field, value in [("ip_address", "::1"), ("status", "unknown"), ("device_type", "desktop"), ("name", ""), ("name", "   ")]:
         payload = device.model_dump(mode="json")
         payload[field] = value
         assert client.post("/devices", json=payload).status_code == 422
