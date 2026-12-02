@@ -8,3 +8,5 @@ netpulse.db-wal
 netpulse.db-shm
 node_modules/
 dist/
+backups/
+NetPulse_HandsOn07_Source.zip

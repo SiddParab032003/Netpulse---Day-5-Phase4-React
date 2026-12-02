@@ -204,7 +204,7 @@ def test_api_errors_and_schema(client, device):
         payload[field] = value
         assert client.post("/devices", json=payload).status_code == 422
     schema = client.get("/openapi.json").json()
-    assert sum(len(methods) for methods in schema["paths"].values()) == 8
+    assert sum(len(methods) for methods in schema["paths"].values()) == 9
     assert "409" in schema["paths"]["/devices"]["post"]["responses"]
     assert "404" in schema["paths"]["/devices/{device_id}"]["get"]["responses"]
     assert "404" in schema["paths"]["/devices/{device_id}/status"]["patch"]["responses"]

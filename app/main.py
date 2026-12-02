@@ -11,6 +11,7 @@ import structlog
 from app.db import models
 from app.db.database import engine
 from app.logging_config import SAFE_IDENTIFIER, configure_logging, safe_device_id
+from app.routes.analytics import router as analytics_router
 from app.routes.devices import router
 from app.services.device_service import DeviceAlreadyExistsError, DeviceNotFoundError
 
@@ -26,6 +27,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="NetPulse", description="A persistent device-monitoring API.", lifespan=lifespan)
 app.include_router(router)
+app.include_router(analytics_router)
 
 
 @app.middleware("http")

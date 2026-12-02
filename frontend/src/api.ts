@@ -16,6 +16,38 @@ export type DeviceFilters = {
   device_type?: DeviceType
 }
 
+export type DeviceTypeAnalytics = {
+  device_type: DeviceType
+  total_devices: number
+  online_count: number
+  offline_count: number
+}
+
+export type DeviceAlertCount = {
+  device_id: string
+  name: string
+  alert_count: number
+}
+
+export type LatestDeviceAlert = {
+  device_id: string
+  name: string
+  message: string
+  timestamp: string
+}
+
+export type DeviceAnalytics = {
+  total_devices: number
+  online_count: number
+  offline_count: number
+  device_types: DeviceTypeAnalytics[]
+  total_alerts: number
+  alerts_by_device: DeviceAlertCount[]
+  repeated_alert_device_count: number
+  repeated_alert_devices: DeviceAlertCount[]
+  latest_alerts: LatestDeviceAlert[]
+}
+
 export class ApiError extends Error {
   constructor(message: string, public readonly status: number) {
     super(message)
@@ -43,6 +75,18 @@ export async function listDevices(signal: AbortSignal, filters: DeviceFilters = 
   const data: unknown = await response.json()
   if (!Array.isArray(data) || !data.every(isDevice)) throw new Error('Invalid device response')
   return data
+}
+
+export async function getAnalytics(signal: AbortSignal): Promise<DeviceAnalytics> {
+  const response = await fetch('/analytics/devices', { signal })
+  if (!response.ok) throw new ApiError('Unable to load analytics.', response.status)
+  const data: unknown = await response.json()
+  if (typeof data !== 'object' || data === null) throw new Error('Invalid analytics response')
+  const result = data as DeviceAnalytics
+  if (typeof result.total_alerts !== 'number' || typeof result.repeated_alert_device_count !== 'number'
+    || !Array.isArray(result.device_types) || !Array.isArray(result.repeated_alert_devices)
+    || !Array.isArray(result.latest_alerts)) throw new Error('Invalid analytics response')
+  return result
 }
 
 export async function registerDevice(device: DeviceRegistration): Promise<void> {

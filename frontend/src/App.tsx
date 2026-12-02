@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Activity, ArrowDownRight, ArrowUpRight, Boxes, CircleAlert, Network, Plus, RefreshCw, Router, Search, Server, Waypoints } from 'lucide-react'
 import { listDevices, type Device, type DeviceStatus, type DeviceType } from './api'
 import DeviceForm from './DeviceForm'
+import Analytics from './Analytics'
 
 type LoadState = 'loading' | 'ready' | 'error'
 
@@ -107,6 +108,8 @@ function App() {
             </article>
           ))}
         </section>
+
+        <Analytics revision={revision} />
 
         <section className="inventory" aria-labelledby="inventory-title" aria-busy={shownState === 'loading'}>
           <div className="inventory-heading">
