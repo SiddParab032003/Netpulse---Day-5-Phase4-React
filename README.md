@@ -28,7 +28,7 @@ Each device or alert request gets a SQLAlchemy session and repository implementi
 | Method | Path | Purpose |
 | --- | --- | --- |
 | POST | `/devices` | Register a device (201; duplicate ID: 409). |
-| GET | `/devices` | List registered devices. |
+| GET | `/devices` | List devices with optional status, type, name search and pagination. |
 | GET | `/devices/summary` | Count online and offline devices and list unique types. |
 | GET | `/devices/{device_id}` | Retrieve a device (404 if missing). |
 | PATCH | `/devices/{device_id}/status` | Update a device status (404 if missing). |
@@ -48,6 +48,37 @@ python -m uvicorn app.main:app --reload
 ```
 
 In VS Code, select `.venv` using **Python: Select Interpreter**. Open http://127.0.0.1:8000/docs for Swagger or http://127.0.0.1:8000/openapi.json for the generated contract. FastAPI builds this OpenAPI document from the routes, response declarations, and Pydantic models.
+
+## Demo devices
+
+From the project root, run the seed script to add the 15 demo devices to the existing SQLite database:
+
+```bash
+python scripts/seed_devices.py
+```
+
+The script generates IDs for new devices and skips a demo row when its name or IP address is already present. It reports inserted and skipped counts and never removes or overwrites existing records. Repeated runs do not duplicate the demo devices.
+
+## React dashboard
+
+With FastAPI running on port 8000, use a second terminal:
+
+```bash
+cd frontend
+npm install
+npm run build
+npm run dev
+```
+
+Open the Vite URL printed in the terminal. The dashboard fetches `/devices` through the development proxy, displays current inventory counts and device details, and provides loading, empty and error states. It does not contain hardcoded device data.
+
+## Device list queries
+
+`GET /devices` returns a JSON list sorted by device ID. Optional query parameters can be combined: `status` (`online` or `offline`), `device_type` (`router`, `switch` or `server`), case-insensitive name `search`, `limit` (1-100), and nonnegative `offset`. Without `limit` or `offset`, all matches are returned. An offset without a limit uses a page size of 20.
+
+```bash
+curl 'http://127.0.0.1:8000/devices?status=offline&device_type=router&limit=5&offset=0'
+```
 
 ## Swagger walkthrough
 

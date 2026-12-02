@@ -11,6 +11,7 @@ from app.db.models import DeviceRow
 from app.models import DeviceCreate
 from app.repositories.sqlalchemy_device_repository import SQLAlchemyDeviceRepository
 from app.services.device_service import DeviceAlreadyExistsError, DeviceNotFoundError, DeviceService
+from scripts.seed_devices import DEMO_DEVICES, seed_devices
 
 
 @pytest.fixture
@@ -68,6 +69,33 @@ def test_initial_offline_registration_has_no_alert(sessions, device):
         DeviceService(SQLAlchemyDeviceRepository(session)).register(device)
     with sessions() as session:
         assert SQLAlchemyDeviceRepository(session).list_alerts() == []
+
+
+def test_seed_is_idempotent_and_preserves_existing_devices(sessions, device):
+    with sessions.begin() as session:
+        service = DeviceService(SQLAlchemyDeviceRepository(session))
+        service.register(device)
+        assert seed_devices(service) == (15, 0)
+    with sessions.begin() as session:
+        service = DeviceService(SQLAlchemyDeviceRepository(session))
+        assert seed_devices(service) == (0, 15)
+        devices = service.list()
+        assert len(devices) == 16
+        assert service.get(device.device_id).name == device.name
+        seeded = {item.name: (item.device_type, str(item.ip_address), item.status) for item in devices}
+        for name, device_type, ip_address, status in DEMO_DEVICES:
+            assert seeded[name] == (device_type, ip_address, status)
+        assert service.list_alerts() == []
+
+
+def test_seed_skips_existing_demo_ip_without_overwriting(sessions, device):
+    device = DeviceCreate(**{**device.model_dump(), "ip_address": "192.168.60.11"})
+    with sessions.begin() as session:
+        service = DeviceService(SQLAlchemyDeviceRepository(session))
+        service.register(device)
+        assert seed_devices(service) == (14, 1)
+        assert service.get(device.device_id).name == device.name
+        assert len(service.list()) == 15
 
 
 def test_unit_of_work_rolls_back_status_and_alert(sessions, device):

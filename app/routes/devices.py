@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends, status
+from typing import Literal
+
+from fastapi import APIRouter, Depends, Query, status
 from starlette.concurrency import run_in_threadpool
 import structlog
 
@@ -29,8 +31,15 @@ def register_device(device: DeviceCreate, service: DeviceService = Depends(get_s
 
 
 @router.get("/devices", response_model=list[DeviceResponse])
-def list_devices(service: DeviceService = Depends(get_service)):
-    return service.list()
+def list_devices(
+    status: Literal["online", "offline"] | None = None,
+    device_type: Literal["router", "switch", "server"] | None = None,
+    search: str | None = None,
+    limit: int | None = Query(default=None, ge=1, le=100),
+    offset: int | None = Query(default=None, ge=0),
+    service: DeviceService = Depends(get_service),
+):
+    return service.list(status=status, device_type=device_type, search=search, limit=limit, offset=offset)
 
 
 @router.get("/devices/summary", response_model=DeviceSummary)

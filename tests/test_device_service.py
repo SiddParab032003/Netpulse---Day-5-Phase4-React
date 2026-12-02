@@ -128,6 +128,29 @@ def test_summary_route(client, device):
     }
 
 
+def test_list_filters_and_pagination(client, device):
+    for number in range(25, 0, -1):
+        payload = device.model_dump(mode="json")
+        payload.update(
+            device_id=f"device-{number:02}",
+            name=f"{'Cisco' if number % 2 else 'Branch'} {number}",
+            device_type="router" if number % 2 else "switch",
+            status="online" if number % 2 else "offline",
+        )
+        assert client.post("/devices", json=payload).status_code == 201
+
+    devices = client.get("/devices").json()
+    assert len(devices) == 25
+    assert [item["device_id"] for item in devices] == sorted(item["device_id"] for item in devices)
+    assert len(client.get("/devices", params={"offset": 1}).json()) == 20
+    assert client.get("/devices", params={"limit": 5, "offset": 5}).json() == devices[5:10]
+    filtered = client.get("/devices", params={"status": "online", "device_type": "router", "search": "cIsCo"}).json()
+    assert len(filtered) == 13
+    assert all(item["status"] == "online" and item["device_type"] == "router" for item in filtered)
+    for params in ({"limit": 0}, {"limit": 101}, {"offset": -1}):
+        assert client.get("/devices", params=params).status_code == 422
+
+
 def test_simulated_probe():
     assert asyncio.run(simulate_device_probe("RTR-101")) == {
         "device_id": "RTR-101",
